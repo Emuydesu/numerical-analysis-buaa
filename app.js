@@ -10,7 +10,7 @@ const labels={'自测':'章节自测','专题':'专题例题','补编':'补编�
 const examOf=x=>x.term||((x.src.endsWith('秋'))?x.src:x.src==='旧题'&&x.paper!=='习题课'?x.paper.replace('异文',''):'');
 const matches=(x,t)=>t==='综合刷题'||(t==='日常合练'?!examOf(x):t==='跨卷练习'?!!examOf(x):t==='旧题'?x.src==='旧题':t===examOf(x)||t===x.src||t===x.paper);
 tabs.push(...daily,...papers);
-if(!state.twoModes){state.last='自测';state.twoModes=true}
+if(!state.twoModes){state.last='日常合练';state.twoModes=true}
 let tab=state.last,group,list,q,order=[],visible=false,redo=false;
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const math=x=>x.split('$').map((v,i)=>{
@@ -49,15 +49,16 @@ window.addEventListener('resize',typeset);
 document.fonts.addEventListener('loadingdone',typeset);
 
 
-const rec=x=>state.records[x.id]||{}, marked=x=>typeof rec(x).ok==='boolean';
+const rec=x=>storeForMode()[x.id]||{}, marked=x=>typeof rec(x).ok==='boolean';
 function menu(name,values){return '<select id="'+name+'" aria-label="'+values[0]+'">'+values.map((v,i)=>'<option value="'+(i?esc(v):'')+'">'+esc(v)+'</option>').join('')+'</select>'}
 function start(t,reset=false){
  $('view').className='';tab=t;state.last=t;order=[];if(reset)state.filters[t]={};save();
  const exam=papers.includes(t),doc=docs.includes(t);
- if(!doc){if(exam)state.exam=t;else state.daily=t;save()}
- $('nav').innerHTML='<button aria-pressed="'+(!exam&&!doc)+'">综合刷题</button><button aria-pressed="'+exam+'">试卷刷题</button>';
- $('nav').children[0].onclick=()=>start(state.daily||'自测');
- $('nav').children[1].onclick=()=>start(state.exam||'2025秋');
+ $('app').classList.remove('everyday');
+ if(!doc){if(exam)state.exam=t;else if(!mixed())state.daily=t;save()}
+ $('nav').innerHTML='<button aria-pressed="'+(!exam&&!doc&&!mixed())+'">日常练习</button><button aria-pressed="'+mixed()+'">综合刷题</button><button aria-pressed="'+exam+'">历年试卷</button>';
+ $('nav').children[0].onclick=()=>start(state.daily&&state.daily!=='综合刷题'?state.daily:'日常合练');
+ $('nav').children[1].onclick=()=>start('综合刷题');$('nav').children[2].onclick=()=>start(state.exam||'2025秋');
  group=bank.filter(x=>matches(x,t));
  if(t==='跨卷练习')group.sort((x,y)=>papers.indexOf(examOf(x))-papers.indexOf(examOf(y)));
  const pool=exam?papers:daily, single=exam&&!['跨卷练习','旧题'].includes(t);
@@ -72,13 +73,13 @@ function start(t,reset=false){
  for(const n of ['chapter','scope','type','topic','level','paperName','search']){$(n).value=f[n]||'';$(n).oninput=()=>{f[n]=$(n).value;order=[];refresh()}}
  $('reset').onclick=()=>start(t,true);
  $('shuffle').onclick=()=>{refresh();order=list.slice();for(let j=order.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}list=order;show(list[0])};
- $('retry').onclick=()=>{if(list.length&&confirm('重置当前组的最新评分与草稿？各入口共用同一题的进度，历史和收藏保留。')){for(const x of list)delete state.records[x.id];show(list[0])}};
+ $('retry').onclick=()=>{if(list.length&&confirm('重置当前组的最新评分与草稿？各入口共用同一题的进度，历史和收藏保留。')){for(const x of list)delete storeForMode()[x.id];show(list[0])}};
  $('paper').textContent=DATA.extra[t]?DATA.extra[t].name+' · 依题面标注学期，部分题目与模拟题重合 · 满分 '+DATA.extra[t].total+' 分':t.endsWith('秋')?'正卷 100 分 · 附加 10 分 · 整题自评':single?'按卷内顺序练习 · 整题自评':'作答与收藏自动保存在当前浏览器 · 方向键切题';
- layoutDesk(exam,single);refresh(state.pos[t]);
+ layoutDesk(exam,single);prepareMode(exam,single);refresh(state.pos[t]);
 }
 function refresh(id){
  const f=state.filters[tab],s=(f.search||'').trim().toLowerCase();
- list=group.filter(x=>(!f.paperName||x.paper===f.paperName)&&(!f.level||(f.level.startsWith('低于')?x.pct<80:f.level.includes('以上')?x.pct>=parseInt(f.level):x.pct===parseInt(f.level)))&&(!f.chapter||parseInt(f.chapter)===x.c)&&(!f.type||x.typ===f.type)&&(!f.topic||x.t===f.topic)&&(!f.scope||({'未做':!marked(x),'错题':rec(x).ok===false,'收藏':state.stars[x.id],'已答对':rec(x).ok})[f.scope])&&[x.id,x.t,x.q,x.paper,x.basis,x.term?x.term+x.eno:'',...x.opt].join(' ').toLowerCase().includes(s));
+ list=group.filter(x=>(!mixed()||sourceMatch(x,f.from)&&(!f.onlyStars||state.stars[x.id]))&&(!f.paperName||x.paper===f.paperName)&&(!f.level||(f.level.startsWith('低于')?x.pct<80:f.level.includes('以上')?x.pct>=parseInt(f.level):x.pct===parseInt(f.level)))&&(!f.chapter||parseInt(f.chapter)===x.c)&&(!f.type||x.typ===f.type)&&(!f.topic||x.t===f.topic)&&(!f.scope||({'未做':!marked(x),'错题':rec(x).ok===false,'收藏':state.stars[x.id],'已答对':rec(x).ok})[f.scope])&&[x.id,x.t,x.q,examOf(x),x.paper,x.basis,x.term?x.term+x.eno:'',...x.opt].join(' ').toLowerCase().includes(s));
  show(list.find(x=>x.id===id)||list[0])
 }
 function grid(){
@@ -89,14 +90,14 @@ function grid(){
  else if(tab.endsWith('秋'))$('score').textContent='整卷 '+group.reduce((n,x)=>n+(x.n!=='附加'&&rec(x).ok?x.pts:0),0)+' / 100 · 附加 '+(rec(group.at(-1)).ok?10:0)+' / 10';
  $('grid').innerHTML=list.map((x,i)=>'<button title="'+x.id+' '+x.t+'" class="'+(x===q?'here ':'')+(marked(x)?rec(x).ok?'ok':'bad':'')+'">'+(['综合刷题','日常合练','跨卷练习'].includes(tab)?i+1:x.term===tab?x.eno:x.n) +'<small>'+x.pct+'%</small>'+(state.stars[x.id]?'<b>★</b>':'')+'</button>').join('');
  Array.from($('grid').children).forEach((el,i)=>el.onclick=()=>show(list[i],true));
- updateDesk(a,c);const h=$('grid').querySelector('.here');if(h){let g=$('grid'),delta=h.getBoundingClientRect().top-g.getBoundingClientRect().top;if(delta<0||delta>g.clientHeight-36)g.scrollTop+=delta-90}
+ updateDesk(a,c);modeStats(a,c);const h=$('grid').querySelector('.here');if(h){let g=$('grid'),delta=h.getBoundingClientRect().top-g.getBoundingClientRect().top;if(delta<0||delta>g.clientHeight-36)g.scrollTop+=delta-90}
 }
 function step(i){const next=list[list.indexOf(q)+i];if(next)show(next,true)}
-function score(ok){const r=state.records[q.id];r.ok=ok;r.time=Date.now();state.history.unshift({id:q.id,time:r.time,ok});save();show(q)}
-function jump(id){let x=bank.find(y=>y.id===id);const dest=examOf(x)||(x.paper==='习题课'?'习题课':x.src);state.pos[dest]=id;start(dest,true);window.scrollTo(0,0)}
+function score(ok,partial=0){const r=storeForMode()[q.id];r.partial=partial;r.ok=ok;r.time=Date.now();state.history.unshift({id:q.id,time:r.time,ok,mode:modeName(),partial});save();show(q)}
+function jump(id,inMixed=false){let x=bank.find(y=>y.id===id);const dest=inMixed?'综合刷题':examOf(x)||(x.paper==='习题课'?'习题课':x.src);state.pos[dest]=id;start(dest,true);window.scrollTo(0,0)}
 function show(x,up=false,reveal=false,again=false){
  q=x;save();grid();if(!x){$('card').innerHTML='<h2>本组没有匹配的题目</h2><p>换一个条件或重置筛选即可继续。</p>';return}
- state.pos[tab]=q.id;const r=state.records[q.id]??={};save();redo=again;visible=reveal||(!again&&marked(q));
+ state.pos[tab]=q.id;const r=storeForMode()[q.id]??={};save();redo=again;visible=reveal||(!again&&marked(q));
  const choice=q.opt.length>0,manual=!q.key,locked=marked(q)&&!again;
  $('card').innerHTML='<div class="row"><b id="tag">'+(q.term===tab?q.term+q.eno:q.id)+' · '+q.typ+(q.term===tab?' · '+q.points+' 分':q.pts?' · '+q.pts+' 分':'')+'</b><button id="fav" class="push subtle"></button></div><div id="meta" class="hint">第 '+q.c+' 章　/　'+q.t+(q.paper?'　·　'+q.paper:'')+(q.term?'　·　'+(tab===q.term?q.id:q.term+q.eno):'')+'</div>'+relevance(q)+'<div id="stem">'+math(q.q)+'</div><div id="opts"></div>'+
  (choice?'':manual?'<textarea id="answer" placeholder="记录思路或答案，自动保存。也可以在纸上演算。" aria-label="草稿"></textarea>':'<input id="answer" aria-label="数字答案" placeholder="填写数值，可用分数">')+
@@ -105,42 +106,46 @@ function show(x,up=false,reveal=false,again=false){
  function star(){$('fav').textContent=state.stars[q.id]?'★ 已收藏':'☆ 收藏';$('fav').setAttribute('aria-pressed',!!state.stars[q.id])}
  star();$('fav').onclick=()=>{state.stars[q.id]=!state.stars[q.id];save();star();grid()};
  $('prev').disabled=q===list[0];$('next').disabled=q===list.at(-1);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
- const val=i=>q.typ==='判断'?q.opt[i]:String.fromCharCode(65+i);
- function choices(){$('go').disabled=!locked&&!r.draft;$('opts').innerHTML=q.opt.map((s,i)=>'<button '+(locked?'disabled ':'')+'class="'+(r.draft===val(i)?'on ':'')+(visible?(q.key===val(i)?'ok':r.draft===val(i)?'bad':''):'')+'"><i>'+String.fromCharCode(65+i)+'</i><span>'+math(s)+'</span></button>').join('');Array.from($('opts').children).forEach((btn,i)=>btn.onclick=()=>{r.draft=val(i);save();choices();typeset();grid()})}
+ let shift=r.rotation||0;const val=i=>q.typ==='判断'?q.opt[i]:String.fromCharCode(65+i);
+ function choices(){$('go').disabled=!locked&&!r.draft;$('opts').innerHTML=q.opt.map((_,j)=>{let i=(j+shift)%q.opt.length,s=q.opt[i];return '<button '+(locked?'disabled ':'')+'class="'+(r.draft===val(i)?'on ':'')+(visible?(q.key===val(i)?'ok':r.draft===val(i)?'bad':''):'')+'"><i>'+String.fromCharCode(65+i)+'</i><span>'+math(s)+'</span></button>'}).join('');Array.from($('opts').children).forEach((btn,i)=>btn.onclick=()=>{r.draft=val((i+shift)%q.opt.length);save();choices();typeset();grid()})}
+ if(q.typ==='单选'&&!locked&&!mixed()&&!papers.includes(tab)){
+ $('read').insertAdjacentHTML('afterend','<button id="version">换选项顺序</button>');
+ $('version').onclick=()=>{shift=(shift+1)%q.opt.length;r.rotation=shift;save();choices();typeset()};
+ }
  if(choice)choices();else{$('answer').value=r.draft||'';$('answer').readOnly=locked;$('answer').oninput=()=>{r.draft=$('answer').value;save();$('grid').querySelector('.here')?.classList.toggle('draft',!!r.draft)}}
  function explain(){
  typeset();
+ $('backToAnswer')?.remove();
+ if(visible&&!locked){
+  $('read').insertAdjacentHTML('afterend','<button id="backToAnswer">返回作答</button>');
+  $('backToAnswer').onclick=()=>{visible=false;explain();$('stem').scrollIntoView({block:'center'})};
+ }
  $('explain').hidden=!visible;$('read').textContent=visible?'收起解析':'直接看解析';if(choice)choices();if(!visible)return;
  $('explain').innerHTML='<h2>'+(locked?(r.ok?'回答正确':'需要复习'):'参考解答')+(q.key?' · '+q.key:'')+'</h2>'+solution(q)+(manual?'<div class="row"><button id="good" class="ok">自评答对</button><button class="bad" id="wrong">加入错题</button></div>':'');
  $('explain').insertAdjacentHTML('beforeend','<button id="reviewConcept">回看知识点分析 ↑</button>');
  $('reviewConcept').onclick=()=>{const el=$('card').querySelector('.knowledge');el.open=true;fitMath();el.scrollIntoView({block:'start'});el.querySelector('summary').focus({preventScroll:true})};
- if(manual){$('good').onclick=()=>score(true);$('wrong').onclick=()=>score(false)}}
+ addMarking(manual,locked,r);if(manual){$('good').onclick=()=>score(true);$('wrong').onclick=()=>score(false)}}
  explain();$('read').onclick=()=>{visible=!visible;explain()};
  $('go').onclick=()=>{
- if(locked){delete r.ok;r.draft='';return show(q,false,false,true)}
+ if(locked){delete r.ok;delete r.partial;r.draft='';return show(q,false,false,true)}
  if(manual){visible=true;explain();$('explain').scrollIntoView({block:'nearest'});return}
  let v=(r.draft||'').trim();if(!v)return alert('请先选择或填写答案。');
  if(choice)return score(v===q.key);
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+|\/\d+)?$/.test(v))return alert('请输入数字或分数。');
  let [a,b=1]=v.split('/');if(+b===0)return alert('分母不能为零。');score(Math.abs(a/b-Number(q.key))<1e-9)};
  const rel=bank.filter(y=>y!==q&&y.t===q.t).slice(0,5);
- if(rel.length){$('related').innerHTML='同考点 '+rel.map(y=>'<button>'+y.id+'</button>').join('');$('related').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>jump(rel[i].id))}
+ if(rel.length){$('related').innerHTML='同考点 '+rel.map(y=>'<button>'+y.id+'</button>').join('');$('related').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>jump(rel[i].id,mixed()))}
 }
-$('record').onclick=()=>{
- const history=state.history.filter(h=>bank.some(x=>x.id===h.id));
- $('history').innerHTML='<p>已评分 '+bank.filter(marked).length+' / '+bank.length+' · 最近作答</p>'+history.slice(0,80).map(h=>'<button>'+esc(h.id)+'　'+(h.ok?'正确':'待复习')+'　'+new Date(h.time).toLocaleString()+'</button>').join('');
- $('history').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{$('panel').close();jump(history[i].id)});
- $('panel').showModal()
-};
+$('record').onclick=logPanel;
 $('close').onclick=()=>$('panel').close();
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({key,state})],{type:'application/json'}));a.download='数值分析练习记录.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 $('restore').onclick=()=>$('file').click();
 $('file').onchange=async()=>{try{let v=JSON.parse(await $('file').files[0].text());if(v.key!==key||!tabs.includes(v.state.last)||!Array.isArray(v.state.history)||!Number.isInteger(v.state.page)||Object.keys(empty()).some(k=>v.state[k]==null||typeof v.state[k]!==typeof empty()[k]))throw Error();if(confirm('用备份替换当前记录？')){state=v.state;save();location.reload()}}catch{alert('请选择本题库导出的有效记录。')}$('file').value=''};
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='answer'&&e.target.tagName==='INPUT')$('go').click()});document.onkeydown=e=>{if($('panel').open||e.target.matches('textarea,input,select')||e.altKey||e.ctrlKey||e.metaKey||!$('go'))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Enter'&&(!e.target.matches('button')||e.target.closest('#opts'))){e.preventDefault();$('go').click()}if(/^[A-D1-4]$/i.test(e.key))$('opts').children[parseInt(e.key)-1|| (e.key==='1'?0:e.key.toUpperCase().charCodeAt(0)-65)]?.click()};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='answer'&&e.target.tagName==='INPUT')$('go').click()});document.onkeydown=e=>{if($('panel').open||e.target.matches('textarea,input,select')||e.altKey||e.ctrlKey||e.metaKey||!$('go'))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Enter'&&(!e.target.matches('button')||e.target.closest('#opts'))){e.preventDefault();$('go').click()}if(/^[A-D1-4]$/i.test(e.key)){const btns=[...$('opts').children];(Number(e.key)?btns[Number(e.key)-1]:btns.find(b=>b.querySelector('i').textContent===e.key.toUpperCase()))?.click()}};
 function relevance(x){
  return '<details class="scope-fit" data-tier="'+(x.pct>=90?'high':x.pct>=65?'mid':'low')+'"><summary><strong>考试范围相关度 '+x.pct+'%</strong>'+({100:'直接覆盖',90:'直接应用',80:'紧密相关',65:'部分覆盖',45:'间接相关',25:'拓展专题',10:'低相关'})[x.pct]+'</summary><section><b>'+x.t+'</b> · '+x.basis+'<br>'+DATA.levels[x.pct]+'。'+(x.pct===100?'':x.why)+'<br>'+'2026 教学大纲'+' · 人工对照，百分比不表示命题概率。<br>'+Object.entries(DATA.levels).reverse().map(([k,v])=>k+'%　'+v).join('<br>')+'</section></details>'
 }
-if(!tabs.includes(tab))tab='自测';
+if(!tabs.includes(tab))tab='日常合练';
 
 const numberOf=x=>String(x.term===tab?x.eno:x.n),pointsOf=x=>Number(x.term===tab?x.points:x.pts)||0;
 function layoutDesk(exam,single){
@@ -195,7 +200,7 @@ function updateDesk(a,c){
  $('stats').textContent='答对 '+c+'　答错 '+(a-c)+'　正确率 '+(a?Math.round(c/a*100)+'%':'—');
  if(!$('score').hidden){
   const base=group.filter(x=>x.n!=='附加'),extra=group.find(x=>x.n==='附加');
-  const sum=arr=>arr.reduce((s,x)=>s+(rec(x).ok?pointsOf(x):0),0);
+  const sum=arr=>arr.reduce((s,x)=>s+earned(x),0);
   $('score').innerHTML='<strong class="big">'+sum(base)+'</strong> / '+(DATA.extra[tab]?.total||100)+' 分'+(extra?'　附加 '+sum([extra])+' / '+pointsOf(extra):'');
   $('count').textContent='已评 '+group.filter(marked).length+' / '+group.length;
   $('bar').max=group.length;$('bar').value=group.filter(marked).length;
@@ -227,6 +232,11 @@ function dressQuestion(locked){
  $('card').querySelector('.alt').classList.add('divider','line');
  $('fav').className='push';
  $('opts').className=q.typ==='判断'?'answers':'answers mx-options';
+ if(!mixed()&&!papers.includes(tab)){
+ $('tag').textContent='第 '+(group.indexOf(q)+1)+' 题 · '+q.typ+' · '+q.t;
+ $('card').querySelector('.alt span').textContent=(list.indexOf(q)+1)+' / '+list.length;
+ $('fav').classList.add('subtle');
+ }
  if(q.typ==='判断'&&!locked)$('go').textContent='提交判断';
  $('go').classList.add('solid');
 }
@@ -234,6 +244,7 @@ function dressQuestion(locked){
 
 
 const conceptMap={
+ "重根示例":["43","为什么 Newton 法也可能只有一阶","取 $f(x)=x^2$，根是 $0$，且 $f'(0)=0$。代入 Newton 公式得 $x_{k+1}=x_k-x_k^2/(2x_k)=x_k/2$。","从 1 出发依次得到 0.5、0.25、0.125。它们与零的距离每次减半，所以 $|e_{k+1}|/|e_k|=1/2$。若除以上一步误差的平方，比值为 $1/(2|e_k|)$，反而趋于无穷。故此例仅一阶收敛。"],
  "误差传播": [
   "12",
   "输入误差怎样传给函数值",
@@ -575,6 +586,7 @@ function addKnowledge(x){
  if(x.t==='幂法'&&/反幂法/.test(s))keys.unshift('模与代数值');
  if(x.t==='数值稳定性'&&/递推|初值|I_n|I_0/.test(s))keys.splice(0,1,'递推误差');
  if(x.t==='方程组稳定性')keys.unshift('系统化简');
+ if(x.id==='2025秋一5')keys.unshift('重根示例');
  if(x.t==='收敛性'&&/截断误差/.test(s))keys.unshift('全局误差');
  const host=document.createElement('section');
  host.className='concepts';
@@ -586,6 +598,136 @@ function addKnowledge(x){
  }).join('');
  $('stem').before(host);
  host.querySelectorAll('details').forEach(el=>el.ontoggle=typeset);
+}
+
+
+
+const mixed=()=>tab==='综合刷题';
+const storeForMode=()=>mixed()?(state.mixed??={}):state.records;
+const origin=x=>examOf(x)?'历年试卷':'日常练习';
+const modeName=()=>mixed()?'综合刷题':papers.includes(tab)?'历年试卷':'日常练习';
+const sourceMatch=(x,s)=>!s||origin(x)===s||x.src===s||x.paper===s;
+function prepareMode(exam,single){
+ const f=state.filters[tab],view=$('view'),bar=view.querySelector('.tools');
+ $('app').classList.toggle('everyday',!exam&&!mixed());
+ if(!exam&&!mixed()){
+  view.className='daily';
+  bar.prepend($('chapter'),$('scope'),$('type'),$('topic'),$('level'),$('search'),$('shuffle'));
+  $('starFilter').hidden=true;
+  $('paper').hidden=true;
+  $('choose').hidden=true;
+  $('scope').options[0].textContent='全部习题';
+  $('search').placeholder='日常题号、题干或考点';
+  $('chapter').options[0].textContent='全部章节 · '+group.length+' 题';
+  Array.from($('chapter').options).slice(1).forEach((o,i)=>o.textContent='第 '+(i+1)+' 章 · '+group.filter(x=>x.c===i+1).length+' 题');
+  const extra=document.createElement('optgroup');extra.label='按来源练习';
+  for(const t of daily.filter(t=>t!=='综合刷题'))extra.append(new Option((t==='日常合练'?'全部日常':labels[t]||t)+' · '+bank.filter(x=>matches(x,t)).length+' 题','src:'+t));
+  $('chapter').append(extra);
+  if(tab!=='日常合练'&&!f.chapter)$('chapter').value='src:'+tab;
+  const filterChapter=$('chapter').oninput;
+  $('chapter').oninput=()=>{
+   const v=$('chapter').value;
+   if(v.startsWith('src:'))return start(v.slice(4),true);
+   if(tab!=='日常合练'){state.filters['日常合练']={chapter:v};return start('日常合练')}
+   filterChapter();
+  };
+  $('retry').hidden=true;
+  $('grid').insertAdjacentHTML('beforebegin','<div class="row"><h2>答题卡</h2><span id="dailyCount" class="hint push"></span></div>');
+  view.querySelector('.legend').innerHTML='<span>未做</span><span>答对</span><span>答错</span>';
+  view.querySelector('aside h2').textContent='练习进度';
+  $('reset').onclick=()=>start('日常合练',true);
+ }else if(mixed()){
+  $('choose').innerHTML='<option value="">全部来源</option>';
+  for(const s of ['日常练习','历年试卷',...daily.slice(0,4)])$('choose').append(new Option(labels[s]||s,s));
+  $('choose').value=f.from||'';
+  $('choose').onchange=()=>{f.from=$('choose').value;order=[];refresh()};
+  $('choose').setAttribute('aria-label','题目来源');
+  $('scope').querySelector('[value="收藏"]').remove();
+  if(f.scope==='收藏'){f.onlyStars=true;f.scope='';$('scope').value=''}
+  $('starFilter').onclick=()=>{f.onlyStars=!f.onlyStars;order=[];refresh()};
+  $('paperName').hidden=true;
+  if(f.paperName)$('paperName').hidden=false;
+  $('chapter').hidden=!f.chapter;
+  $('retry').textContent='清空综合作答，保留收藏';
+  view.querySelector('.legend').textContent='收藏与原题同步。综合作答单独保存在本浏览器，不影响日常进度和试卷分数。绿色为答对，红色为答错，黄色为草稿。';
+ }else{
+  const cross=tab==='跨卷练习';
+  if(single)state.lastWhole=tab;
+  $('scope').options[0].textContent=cross?'跨卷练习':'本卷全部';
+  $('scope').querySelector('[value="收藏"]').textContent=cross?'跨卷收藏':'本卷收藏';
+  $('scope').add(new Option(cross?'返回整卷':'跨卷练习','switch'),1);
+  $('scope').add(new Option(cross?'本卷收藏':'跨卷收藏','switchStar'),2);
+  const prev=$('scope').oninput;
+  $('scope').oninput=()=>{
+   const v=$('scope').value;
+   if(!v.startsWith('switch'))return prev();
+   const dest=cross?(state.lastWhole||'2025秋'):'跨卷练习';
+   state.filters[dest]={scope:v==='switchStar'?'收藏':''};start(dest);
+  };
+  $('pending').textContent='下一道未评分题';
+  $('retry').textContent=single?'清空本卷作答，保留收藏':'清空本组作答，保留收藏';
+  view.querySelector('.legend').textContent='绿为满分，红为失分，黄为待评。客观题自动判分，解答题对照解析自评。每题按最新得分统计。';
+  bar.insertAdjacentHTML('afterend','<select id="jumpList" aria-label="筛选结果" hidden></select>');
+  $('jumpList').onchange=()=>show(list[+$('jumpList').value],true);
+ }
+ if(mixed()||exam)$('retry').onclick=()=>clearPractice(mixed()?bank:group,modeName(),tab);
+}
+function clearPractice(items,mode,source){
+ if(!confirm('确认清空'+(mode==='历年试卷'?source:mode)+'的作答、草稿和对应历史？收藏将保留。'))return;
+ const ids=new Set(items.map(x=>x.id)),db=mode==='综合刷题'?(state.mixed??={}):state.records;
+ for(const id of ids)delete db[id];
+ state.history=state.history.filter(h=>!ids.has(h.id)||(mode==='综合刷题')!==(h.mode==='综合刷题'));
+ save();$('panel').close();start(tab);
+}
+function modeStats(a,c){
+ const f=state.filters[tab],exam=papers.includes(tab);
+ if(mixed()){
+  $('starFilter').setAttribute('aria-pressed',!!f.onlyStars);
+  const n=list.filter(x=>!examOf(x)).length;
+  $('paper').innerHTML='<strong>共 '+list.length+' 题</strong>　<small>日常 '+n+' 题　历年卷 '+(list.length-n)+' 题</small>';
+  if(Object.values(f).some(Boolean)||order.length){
+   $('paper').insertAdjacentHTML('beforeend','<button id="againGroup">重刷本组</button>');
+   $('againGroup').onclick=()=>{if(confirm('重置当前筛选组的综合评分与草稿？历史和收藏保留。')){for(const x of list)delete storeForMode()[x.id];save();show(list[0])}};
+  }
+ }else if(!exam){
+  $('stats').innerHTML='<span><b>'+c+'</b>答对</span><span><b>'+(a-c)+'</b>答错</span><span><b>'+(a?Math.round(c*100/a)+'%':'—')+'</b>正确率</span>';
+  $('dailyCount').textContent='共 '+list.length+' 题';
+  $('reset').hidden=tab==='日常合练'&&!Object.values(f).some(Boolean)&&!order.length;
+  $('pending').hidden=true;
+ }else{
+  const sel=$('jumpList');sel.hidden=list.length===group.length&&tab!=='跨卷练习'||!list.length;
+  if(!sel.hidden){sel.replaceChildren(...list.map((x,i)=>new Option((examOf(x)||x.paper)+' · '+numberOf(x)+' · '+x.t,i)));sel.value=String(list.indexOf(q))}
+  if(!$('score').hidden){
+   const part=auto=>{const arr=group.filter(x=>x.n!=='附加'&&!!x.key===auto);return arr.reduce((s,x)=>s+earned(x),0)+' / '+arr.reduce((s,x)=>s+pointsOf(x),0)};
+   $('stats').textContent='自动 '+part(true)+'　自评 '+part(false);
+  }
+ }
+}
+const earned=x=>rec(x).ok?pointsOf(x):Number(rec(x).partial)||0;
+function addMarking(manual,locked,r){
+ if(!manual||!papers.includes(tab)||!pointsOf(q))return;
+ const full=pointsOf(q);
+ $('good').parentElement.insertAdjacentHTML('afterend','<div class="row rating"><label>本题得分 <input id="partial" type="number" min="0" step="0.5" max="'+full+'" value="'+(locked?earned(q):'')+'"> / '+full+'</label><button id="rate">保存评分</button></div>');
+ $('rate').onclick=()=>{const el=$('partial');el.required=true;if(!el.reportValidity())return;score(+el.value===full,+el.value)};
+}
+function logPanel(){
+ let filter='',limit=20;
+ const box=$('history');
+ function draw(){
+  let logs=state.history.map(h=>{let x=bank.find(x=>x.id===h.id);return x&&{...h,x,mode:h.mode||origin(x)}}).filter(h=>h&&(!filter||filter===h.mode)&&(!paper||examOf(h.x)===paper));
+  box.innerHTML='<div class="logTabs">'+['','日常练习','综合刷题','历年试卷'].map(s=>'<button aria-pressed="'+(s===filter)+'">'+(s||'全部')+'</button>').join('')+'</div><div id="logList"><p>作答 '+logs.length+' 次　答对 '+logs.filter(h=>h.ok).length+' 次</p></div>';
+  box.querySelectorAll('.logTabs button').forEach((btn,i)=>btn.onclick=()=>{filter=['','日常练习','综合刷题','历年试卷'][i];paper='';limit=20;draw()});
+  if(filter==='历年试卷'){
+   const s=document.createElement('select');s.add(new Option('全部试卷',''));for(const t of papers.slice(0,-2))s.add(new Option(labels[t]||t,t));s.value=paper;s.onchange=()=>{paper=s.value;draw()};$('logList').before(s)
+  }
+  logs.slice(0,limit).forEach(h=>{
+   const btn=document.createElement('button');btn.textContent=h.mode+' · '+h.id+'　'+(h.ok?'正确':'待复习')+'　'+new Date(h.time).toLocaleString();
+   btn.onclick=()=>{$('panel').close();jump(h.id,h.mode==='综合刷题')};$('logList').append(btn)
+  });
+  if(limit<logs.length){const btn=document.createElement('button');btn.textContent='显示更多';btn.onclick=()=>{limit+=20;draw()};box.append(btn)}
+  const clear=document.createElement('button');clear.textContent='清空日常作答';clear.onclick=()=>clearPractice(bank.filter(x=>!examOf(x)),'日常练习');box.append(clear);
+ }
+ let paper='';draw();$('panel').showModal()
 }
 
 

@@ -16,7 +16,7 @@ const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const math=x=>x.split('$').map((v,i)=>{
  if(!(i%2))return esc(v);
  const block=/\\begin\{(?:[pbv]?matrix|array|cases|aligned)\}/.test(v)||v.length>61;
- const inner=katex.renderToString(v,{throwOnError:true,strict:false,output:'html',displayMode:false});
+ const inner=katex.renderToString(v.replace(/\\sum\b(?!\s*\\(?:no)?limits)/g,'\\sum\\limits'),{throwOnError:true,strict:false,output:'html',displayMode:false});
  return '<span class="eq'+(block?' wide':'')+'" aria-label="'+esc(v)+'">'+inner+'</span>';
 }).join('');
 function solution(x){

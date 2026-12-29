@@ -30,12 +30,19 @@ const math=x=>x.split('$').map((v,i,parts)=>{
 }).join('');
 function solution(x){
  const proof=/证明|试证|求证/.test(x.q)&&!/求解|计算/.test(x.q);
- const head=proof?'证明':'解';
  const lines=x.a.split(/\n+/).flatMap(row=>row.split(/(?<=。)(?![）】])/u)).map(s=>s.trim()).filter(Boolean);
- return '<div class="work"><b>'+head+'</b>'+lines.map((s,i)=>{
- if(/^方法[一二]　/.test(s))return '<div style="clear:both;font-weight:700;padding:.45em 0">'+esc(s)+'</div>';
- const formula=s.startsWith('$')&&s.endsWith('$')&&s.split('$').length===3;
- return '<div class="'+(formula?'calc':'reason')+(i===lines.length-1&&i>0?' result':'')+'">'+math(s)+'</div>'}).join('')+'</div>'
+ const body=lines.map((s,i)=>{
+   const heading=s.match(/^(第[一二三四五六七八九十]+[步问]|方法[一二三]|验算)　(.+)$/u);
+   if(heading){
+     const h=heading[1].endsWith('步')?'h4':'h3';
+     return '<'+h+' class="workTitle">'+esc(heading[1])+'　'+math(heading[2])+'</'+h+'>';
+   }
+   const formula=/^\$[^$]+\$$/.test(s);
+   const numbered=s.match(/^（(\d+)）/);
+   const inner=numbered?'<strong>'+numbered[0]+'</strong>'+math(s.slice(numbered[0].length)):math(s);
+   return '<div class="'+(formula?'calc':'reason')+(i===lines.length-1&&i>0?' result':'')+'">'+inner+'</div>';
+ }).join('');
+ return '<div class="work">'+(/^(第一问|方法一)　/.test(lines[0])?'':'<b>'+(proof?'证明':'解')+'</b>')+body+'</div>';
 }
 function fitMath(){
  const card=$('card');if(!card)return;

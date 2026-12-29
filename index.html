@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数值分析 I · 北航练习</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="katex/katex.min.css">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数值分析 I · 北航练习</title><link rel="stylesheet" href="style.css?v=ui2"><link rel="stylesheet" href="katex/katex.min.css">
 <style>
 a{color:var(--teal);text-underline-offset:4px}nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px auto}nav button{background:none;border-color:transparent}nav button.on{font-weight:bold}textarea{display:block;width:100%;resize:vertical;min-height:116px;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;color:inherit;background:#fcfdfd}#stem{font-size:19px;font-weight:500;line-height:2}#explain{padding:16px;background:#f4faf7;border-radius:12px;line-height:2}#explain h2{margin-top:0}#explain .row{margin-top:13px}.katex{font-size:1.1em;white-space:nowrap;display:inline-block;max-width:100%;overflow:visible;vertical-align:middle;padding:3px 1px}#meta{margin:14px 0 0;line-height:2.1}#grid button{position:relative}#grid b{position:absolute;right:1px;top:0;color:#986900;font-size:10px}.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:16px 0 0}.links a{overflow-wrap:anywhere}#score{font-size:14px;color:var(--teal)}.toolbar{margin:12px 0 18px}.toolbar select{max-width:230px}.list{margin-bottom:16px}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 6px;text-align:left}th{color:var(--teal)}summary{cursor:pointer;margin-top:14px}footer{padding:22px 0}.archive{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}.archive button{min-width:0;padding:4px}.archive img{width:100%;height:126px;object-fit:contain}.sheet{width:100%;margin-top:14px}dialog{max-width:min(94vw,660px);padding:24px}dialog::backdrop{background:#152b3470}#answer{width:100%}.task{padding:12px 0;border-bottom:1px solid var(--line)}.task p{margin-top:6px}.task input{min-width:0;min-height:0;margin-right:10px}#app{padding-bottom:40px}.paper{font-size:14px;color:var(--muted);margin-bottom:10px}#grid{max-height:330px}#scanPage{scroll-margin:10px}#related button{padding:4px 8px;min-height:30px;font-size:13px}.hint{line-height:1.8}#opts button{font-size:16px}#logo{width:30px}.top{height:auto;min-height:68px}
 @media(max-width:650px){nav{gap:0}nav button{font-size:13px;padding:6px}#stem{font-size:17px}#logo{width:22px}.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar select{max-width:100%}#search{grid-column:1}table{font-size:13px}td,th{padding:7px 3px}#grid button{font-size:12px}.brand{display:none}}
@@ -39,8 +39,152 @@ a{color:var(--teal);text-underline-offset:4px}nav{display:flex;gap:6px;flex-wrap
 #record{white-space:nowrap}
 @media(max-width:600px){#explain{font-size:16px;padding:12px}.eq .katex{font-size:1.02em}}
 
-.notice{background:#fff6df;color:#764810;border:1px solid #f1dfb7;border-radius:9px;padding:8px 14px;font-size:14px}</style>
-<header><div class="wrap top"><svg id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#10685a"/><path d="M5 24Q15 25 26 6" stroke="white" stroke-width="2" fill="none"/><circle cx="17" cy="18" r="3.7" fill="#bdfa93"/></svg><h1>数值分析 I</h1><span class="brand">北航 · 在线练习</span><button class="push subtle" id="record">练习记录</button></div></header>
-<main id="app" class="wrap"><p class="notice">非官方复习题库 · 答案仅供参考，可能有误</p><nav id="nav"></nav><section id="view"></section><footer>记录保存在本浏览器 · 定期导出备份 · 题目经整理与改编 · 非官方解答，仅供复习参考</footer></main>
+.notice{background:#fff6df;color:#764810;border:1px solid #f1dfb7;border-radius:9px;padding:8px 14px;font-size:14px}
+#nav,#view{width:min(1024px,calc(100% - 36px));margin:18px auto;color:#1b3540}
+#nav{display:flex;align-items:center;gap:4px;border-bottom:1px solid #ccdcd9}
+#nav button{font-size:16px;font-weight:600;color:#60747b;min-height:45px;border:0;background:none;border-radius:0;padding:8px 16px;border-bottom:3px solid transparent}
+#nav button[aria-pressed=true]{color:#00695b;border-color:#007569}
+#view[hidden],#view[hidden]{display:none!important}
+#view{font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif;margin-bottom:42px;--green:#09695d;--muted:#576e77;--border:#d6e2e1}
+#view .line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#view small{font:14px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:var(--muted)}
+#view .end{margin-left:auto}
+#view .cap{padding:2px 0 18px}
+#view select{font-size:17px;max-width:100%;font-weight:600}
+#view .split{display:grid;grid-template-columns:minmax(0,1fr) 266px;gap:18px;align-items:start}
+#view .sheet,#view .side{background:white;border:1px solid var(--border);border-radius:16px;padding:24px;min-width:0}
+#view .side{padding:18px}
+#view button{font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;min-height:42px;padding:8px 13px;min-width:0}
+#view button:not(:disabled):hover{border-color:#138779;background-color:#e6f6f3;color:#055a4d}
+#view .solid{background:var(--green);color:white;border-color:var(--green)}
+#view .question{margin:22px 0;font-size:19px;line-height:2;font-weight:500}
+#view .question,#view .why{overflow-wrap:anywhere}
+#view math{font-family:"Cambria Math",math;font-size:1.11em;font-weight:400;margin:.12em 0}
+#view math:has(mtable){margin:.45em .2em}
+#view .longmath{display:block;overflow:visible;max-width:100%;padding:6px 0}
+#view .answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#view .answers button{font-size:17px;min-height:54px;opacity:1}
+#view .chosen{border-color:var(--green);color:var(--green);background:#ebf8f5;box-shadow:0 0 0 1px var(--green)}
+#view textarea{font:16px/1.65 Cambria,"Microsoft YaHei",sans-serif;border-radius:10px;border:1px solid #c8d7d8;background:#fafcfb;padding:14px;width:100%;resize:vertical;color:inherit}
+#view .controls{margin:20px 0 0}
+#view .divider{margin:20px 0 14px;border-top:1px solid var(--border);padding-top:14px}
+#view .why{margin-top:18px}
+#view .result{padding:12px 15px;border-radius:10px;background:#eff5f6;line-height:1.95}
+#view .good{background:#dff5ec;color:#006350}
+#view .miss{background:#ffebe7;color:#9e331f}
+#view .draft{background:#fff3d5;color:#86530c}
+#view .topic{font-size:17px;font-weight:700;margin:18px 0 8px}
+#view ol{margin:8px 0 18px;padding-left:24px}
+#view li{margin-bottom:12px;line-height:1.88}
+#view li::marker{color:var(--green);font-weight:600}
+#view a{color:#066a5b}
+#view .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#view .group{margin:14px 0 6px;font-size:14px;font-weight:600}
+#view .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#view .tiles button{font-size:14px;min-height:36px;padding:5px 0;border-radius:7px}
+#view [aria-current=true]{outline:2px solid #193d49;outline-offset:0}
+#view progress{accent-color:var(--green);height:8px;width:100%;margin:11px 0 5px;display:block}
+#view .reset{border:0;background:none;color:var(--muted);padding:4px;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+#view .warning{color:#ad391c}
+@media(max-width:800px){#view .split{grid-template-columns:minmax(0,1fr)}
+#view .cap{gap:7px}#view .cap .end{margin:0;width:100%}
+#view .sheet,#view .side{padding:16px}#view .question{font-size:17px}
+#view,#nav{width:calc(100% - 20px);margin-top:12px}#view button{padding:7px 10px}
+#view .line{gap:7px}#view .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}#view .controls button{font-size:14px}#view math{font-size:1.04em}}
+#view [hidden]{display:none!important}
+#view .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#view .tools select{font-size:15px;min-width:0;font-weight:500}
+#paper-jump{width:100%;text-overflow:ellipsis}
+#paper-notice{display:block;margin:10px 0 15px}
+#paper-empty{padding:26px;background:white;border-radius:12px}
+
+.mix .mx-meta{margin:13px 0}
+#mx-search{flex:1;min-width:160px;width:auto}
+#view.mix .tools :is(button,select,input){font-size:14px;min-height:40px;padding:7px 10px}
+#view.mix .tools [aria-pressed=true],#view #mx-star[aria-pressed=true]{color:#09695d;background:#e1f4eb;border-color:#458b7c}
+#mx-source{display:block;margin-top:6px}
+#mx-grid{max-height:312px;overflow-y:auto;padding:4px;margin:12px -4px}
+#mx-empty{background:white;border-radius:12px;padding:22px}
+#view .mx-options{grid-template-columns:minmax(0,1fr);gap:9px}
+#view .mx-options button{display:flex;gap:16px;align-items:center;text-align:left;overflow-wrap:anywhere}
+#view .mx-options button>span{min-width:0}
+details.scope-fit{margin:9px 0 0;font:14px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#334f61;overflow-wrap:anywhere}
+.scope-fit summary{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;cursor:pointer;color:#47616f;margin:0;font-size:13px;min-height:30px;list-style:none}
+.scope-fit summary::-webkit-details-marker{display:none}
+.scope-fit summary::after{content:"";width:6px;height:6px;border-bottom:1.5px solid;border-right:1.5px solid;transform:rotate(45deg);margin:-3px 4px 0 1px}
+.scope-fit[open] summary::after{transform:rotate(225deg);margin-top:3px}
+.scope-fit summary strong{color:#075747;background:#e4f4ee;border-radius:6px;padding:3px 8px;font-weight:650;font-variant-numeric:tabular-nums}
+.scope-fit[data-tier=mid] strong{background:#eaf1fa;color:#244e7a}
+.scope-fit[data-tier=low] strong{background:#f1eef8;color:#5b4781}
+.scope-fit>div{margin:7px 0 12px;padding:12px 14px;background:#f6f9fb;border-left:3px solid #99b9be;border-radius:4px}
+.scope-fit p{margin:4px 0}
+.scope-fit small,#view .scope-fit small{display:block;font-size:12.5px;color:#526675;margin-top:7px}
+#app.wrap{width:min(1024px,calc(100% - 36px))}
+#nav{width:100%;margin:0 auto 18px}
+.top{height:76px;min-height:0}#logo{width:36px}
+#record{border:1px solid var(--line);padding:8px 12px}
+.notice{margin:14px 0 6px;background:#fff6df;color:#764810;border:1px solid #f1dfb7;border-radius:9px;padding:8px 14px;font-size:14px}
+#view{width:100%;margin:0 auto}#view .cap{margin:0}#view .tools{margin:0}#view .tools select{max-width:206px;padding:7px 12px}
+#view .sheet{margin:0;box-shadow:none}#view .side{box-shadow:none}#view #stem{font:500 19px/2 system-ui,"Microsoft YaHei",sans-serif;margin:22px 0}
+#view #tag{font-size:16px;color:inherit}#tag small{margin-left:5px}
+#count,#stats,#view #score,#view #meta{color:var(--muted);font-size:14px}
+#view #meta{margin:6px 0 0;line-height:1.6}
+#stats{display:block;text-align:left;padding:0;margin:0;border:0}
+#view #score strong{color:var(--ink)}
+#view h2{font-size:16px}
+#view #grid{padding:4px;margin:12px -4px;max-height:312px}
+#view.whole #grid{max-height:none;margin-top:0}
+#view .group{grid-column:1/-1;margin:6px 0 0}
+#view #grid button{font:14px/1.2 system-ui;min-height:43px;padding:4px 0}
+#grid .here{outline-color:#193d49}
+#view .legend{display:block;border-top:1px solid var(--line);margin:20px 0 4px;padding-top:14px;line-height:2.2}
+#view .paper{margin:10px 0 15px}#view.mix .paper{margin:13px 0;color:inherit;font-size:16px}
+#view.mix .tools :is(button,input,select){min-height:40px;padding:7px 10px;font-size:14px}
+#view.mix #topic{width:188px}
+#view.mix #choose{width:98px}
+#view.mix #level{width:147px}
+#view.mix #chapter{width:112px}
+#view #search{grid-column:auto;min-width:160px}
+#view .more{margin:0;float:right;font-size:14px}
+#view .more summary{margin:0}
+#view .more[open]{float:none;margin:8px 0}
+#view .more[open] summary{margin-bottom:6px}
+#view #opts button{padding:8px 13px}
+#view #opts i{font:inherit;min-width:auto;background:none;color:inherit}
+#opts:not(.mx-options) i{display:none}
+#opts:not(.mx-options) button{justify-content:center}
+#view #read{background:white;color:inherit;border:1px solid #d2dfdc}
+#view #fav[aria-pressed=true],#view #starFilter[aria-pressed=true]{background:#e1f4eb;color:#09695d;border-color:#458b7c}
+#view .actions{display:flex}#view .links:empty,#explain[hidden]~#related{display:none}
+#view .hint{font-size:14px}
+#view .scope-fit summary{background:none;font-weight:400;padding:0}
+#view .scope-fit section{border-left:3px solid #99b9be;background:#f6f9fb;padding:12px 14px}
+#view #related button{font-size:13px;min-height:30px;padding:4px 8px}
+@media(max-width:800px){
+ #app.wrap{width:calc(100% - 20px)}
+ #view #stem{font-size:17px}
+ .top{height:62px}.brand{display:inline}
+ #nav{margin-bottom:12px}#nav button{flex:1;white-space:nowrap;padding-inline:1px;font-size:15px}
+ #view .more{float:none;margin-top:6px}
+ #view .cap span{font-size:14px}
+ .notice{margin:9px 0 5px}
+}
+@media(max-width:600px){
+ #view.mix .tools,#view.exam .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #view:is(.mix,.exam) .tools :is(select,input,button)[id]{min-width:0;width:100%;max-width:100%;padding:6px 4px;font-size:14px}
+ #view #filtered{font-size:13px}
+ #view.mix .paper,#view.mix .paper small{font-size:13px}
+ #view.mix #fav{min-height:36px;font-size:14px;padding:6px 9px}
+ #view #tag{flex:1}#view #tag small{font-size:13px}
+ #view .hint{font-size:13px}
+ #view .actions button{padding-inline:7px}
+ #view .tools #level{width:100%}
+}
+@media(max-width:375px){.brand{display:none}#nav button{font-size:13px}#view .line.controls{gap:4px}#view .actions button{padding-inline:5px}}
+
+@media(max-width:600px){#view.mix #choose,#view.mix #chapter{width:100%}}
+</style>
+<header><div class="wrap top"><svg id="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect fill="#11584d" width="36" height="36" rx="9"/><path d="M11 8H8V28H11M25 8H28V28H25" stroke="white" fill="none" stroke-width="1.7"/><path d="M13 13h4v4h-4zm6 6h4v4h-4z" fill="#bdfa93"/><path d="M19 13h4v4h-4zm-6 6h4v4h-4z" fill="white"/></svg><h1>数值分析 I</h1><span class="brand">在线练习</span><button class="push subtle" id="record">练习记录</button></div></header>
+<main id="app" class="wrap"><p class="notice">答案仅供参考，可能有误</p><nav id="nav"></nav><section id="view"></section><footer>记录保存在本浏览器 · 定期导出备份 · 题目经整理与改编 · 非官方解答，仅供复习参考</footer></main>
 <dialog id="panel"><div class="row"><h2>练习记录</h2><button class="push" id="close">关闭</button></div><div id="history"></div><div class="row"><button id="backup">导出记录</button><button id="restore">导入记录</button><input hidden type="file" id="file" accept=".json"></div><p class="hint">导入将覆盖该浏览器的本题库记录。不同浏览器的进度相互独立。</p></dialog>
-<script src="katex/katex.min.js"></script><script src="bank.js"></script><script src="app.js"></script></html>
+<script src="katex/katex.min.js"></script><script src="bank.js"></script><script src="app.js?v=ui2"></script></html>

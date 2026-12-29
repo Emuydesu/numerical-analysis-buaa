@@ -13,10 +13,19 @@ tabs.push(...daily,...papers);
 if(!state.twoModes){state.last='日常合练';state.twoModes=true}
 let tab=state.last,group,list,q,order=[],visible=false,redo=false;
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const math=x=>x.split('$').map((v,i)=>{
+const math=x=>x.split('$').map((v,i,parts)=>{
  if(!(i%2))return esc(v);
  const block=/\\begin\{(?:[pbv]?matrix|array|cases|aligned)\}/.test(v)||v.length>61;
- const inner=katex.renderToString(v.replace(/\\sum(?![A-Za-z])(?!\s*\\(?:no)?limits)/g,'\\sum\\limits'),{throwOnError:true,strict:false,output:'html',displayMode:false});
+ let inner=katex.renderToString(v.replace(/\\sum(?![A-Za-z])(?!\s*\\(?:no)?limits)/g,'\\sum\\limits'),{throwOnError:true,strict:false,output:'html',displayMode:false});
+ const tail=(parts[i+1]||'').match(/^[ \t]*([。，、；：！？）】」』”’]+|[,.!?;:](?!\d))/u);
+ if(tail){
+  const temp=document.createElement('template');temp.innerHTML=inner;
+  const last=[...temp.content.querySelectorAll('.katex-html > .base')].at(-1);
+  if(last){
+   const mark=document.createElement('span');mark.className='math-end';mark.textContent=tail[1];last.append(mark);
+   inner=temp.innerHTML;parts[i+1]=parts[i+1].slice(tail[0].length);
+  }
+ }
  return '<span class="eq'+(block?' wide':'')+'" aria-label="'+esc(v)+'">'+inner+'</span>';
 }).join('');
 function solution(x){

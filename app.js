@@ -33,6 +33,7 @@ function solution(x){
  const head=proof?'证明':'解';
  const lines=x.a.split(/\n+/).flatMap(row=>row.split(/(?<=。)(?![）】])/u)).map(s=>s.trim()).filter(Boolean);
  return '<div class="work"><b>'+head+'</b>'+lines.map((s,i)=>{
+ if(/^方法[一二]　/.test(s))return '<div style="clear:both;font-weight:700;padding:.45em 0">'+esc(s)+'</div>';
  const formula=s.startsWith('$')&&s.endsWith('$')&&s.split('$').length===3;
  return '<div class="'+(formula?'calc':'reason')+(i===lines.length-1&&i>0?' result':'')+'">'+math(s)+'</div>'}).join('')+'</div>'
 }

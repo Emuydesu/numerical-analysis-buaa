@@ -114,7 +114,7 @@ function show(x,up=false,reveal=false,again=false){
  '<div class="row actions"><button id="prev">上一题</button><button class="primary" id="go">'+(locked?'重做本题':manual?'核对解答':'提交答案')+'</button><button id="next">下一题</button></div><div class="row alt"><button id="read">'+(visible?'收起解析':'直接看解析')+'</button><span class="hint push">'+(1+list.indexOf(q))+' / '+list.length+'</span></div><div id="explain" hidden></div><div class="links" id="links"></div><div class="links" id="related"></div>';
  dressQuestion(locked);addKnowledge(q);if(up)$('card').scrollIntoView({block:'start'});
  function star(){$('fav').textContent=state.stars[q.id]?'★ 已收藏':'☆ 收藏';$('fav').setAttribute('aria-pressed',!!state.stars[q.id])}
- star();$('fav').onclick=()=>{state.stars[q.id]=!state.stars[q.id];save();star();grid()};
+ markHigh();star();$('fav').onclick=()=>{state.stars[q.id]=!state.stars[q.id];save();star();grid()};
  $('prev').disabled=q===list[0];$('next').disabled=q===list.at(-1);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
  let shift=r.rotation||0;const val=i=>q.typ==='判断'?q.opt[i]:String.fromCharCode(65+i);
  function choices(){$('go').disabled=!locked&&!r.draft;$('opts').innerHTML=q.opt.map((_,j)=>{let i=(j+shift)%q.opt.length,s=q.opt[i];return '<button '+(locked?'disabled ':'')+'class="'+(r.draft===val(i)?'on ':'')+(visible?(q.key===val(i)?'ok':r.draft===val(i)?'bad':''):'')+'"><i>'+String.fromCharCode(65+i)+'</i><span>'+math(s)+'</span></button>'}).join('');Array.from($('opts').children).forEach((btn,i)=>btn.onclick=()=>{r.draft=val((i+shift)%q.opt.length);save();choices();typeset();grid()})}
@@ -739,6 +739,38 @@ function logPanel(){
  }
  let paper='';draw();$('panel').showModal()
 }
+
+
+const picks=[["2025秋四", "A", "用余项反求四次插值式", "数清五个条件，解释为何五阶导数为常数，再用待定系数法验算。", 5], ["专题13", "A", "两端都给导数", "把双节点各写两次，能解释三次插值为何要用四阶导数。", 5], ["旧题91.10", "A", "一个节点给到二阶导数", "以给导数的点为中心设多项式，区分二阶导数与二次项系数。", 5], ["旧题94.6", "B", "高阶导数随位置变化", "解释为何不能消去未知中间点，独立列出四个条件并写余项。", 5], ["旧题29.1", "B", "只有表格和导数上界", "先插值再补导数条件，用余项上界判断能保证的有效位数。", 5], ["2025秋一2", "A", "最小二乘与逐点插值", "用两个不同节点构造奇异的取值矩阵，说明方程数相等为何不够。", 5], ["专题14", "B", "加权直线拟合", "列正规方程，检查每个内积及残差平方和是否都乘了权重。", 5], ["旧题28.2", "B", "正交、投影与求积", "用同一个带权内积求正交多项式、一次最佳平方逼近和求积节点。", 5], ["2025秋五", "A", "求积参数与代数精度", "逐次代入单项式，验算第一个失效次数，说明公式类型。", 6], ["专题17", "A", "复化梯形与辛普森", "画五个点，分别标出分段数、步长和权重，再取导数最大值。", 6], ["专题18", "B", "带权两点高斯求积", "从正交条件求二次多项式，用零点定节点，检验权重之和。", 6], ["专题19", "B", "非标准区间换元", "让两个端点分别映到负一和一，检查微分带来的倍数。", 6], ["2025秋六", "A", "显式中点法与稳定性", "写出两个阶段并求放大因子，说明区间上何处限制步长。", 7], ["自测7.2", "A", "泰勒展开配参数", "把精确解代回差分式，消去低次项，区分局部误差阶和方法阶。", 7], ["自测7.3", "B", "改进欧拉法的稳定域", "从测试方程推导稳定多项式，再把负实轴区间换算成步长限制。", 7], ["2025秋二2", "A", "已知相对误差求有效位数", "先换成绝对误差界，再比较相邻两档半单位界，说明为何取较少位。", 1], ["专题02", "B", "反向设计保留位数", "把半单位界除以真值，找第一个满足目标的位数，与上一题对照。", 1], ["自测1.2", "B", "消去误差", "为每个式子找出接近的两项，用通分或有理化避免相减。", 1], ["自测1.4", "B", "递推稳定性", "写出相邻两步误差的关系，解释为什么改变递推方向能抑制误差。", 1], ["专题05", "B", "范数与条件数", "区分最大行和、最大列和与二范数，利用列的正交性简化计算。", 1], ["2025秋三", "A", "高斯–赛德尔收敛范围", "按加号分裂写出迭代矩阵，用谱半径给出充要条件，检查端点。", 2], ["2025秋二3", "A", "列主元消元", "记录首轮换行和消元结果，再从更新后的第二列挑选主元。", 2], ["2025秋一1", "A", "列满秩与迭代收敛", "从任意非零向量出发证明系数矩阵正定，再说明能用哪条收敛定理。", 2], ["自测2.6", "B", "两种迭代法同时收敛", "分别写出两个迭代矩阵，比较谱半径，求参数条件的交集。", 2], ["2025秋一3", "A", "幂法中最大与最小的含义", "举含负特征值的对角矩阵，区分按模排序与按数值排序。", 3], ["自测3.1", "B", "移位反幂法", "先写变换后的特征值，再判断原谱中哪个特征值离移位最近。", 3], ["自测3.3", "B", "拟上三角矩阵", "先画出对角块，分别求特征值，核对代数重数之和。", 3], ["2025秋一5", "A", "牛顿法与重根", "用平方函数写迭代式，分别计算一阶、二阶误差比，反驳原命题。", 4], ["专题11", "A", "设计高阶迭代", "先保证目标是不动点，再令低阶导数为零，最后验首个非零导数。", 4], ["专题08", "B", "任意初值的收敛证明", "先说明首步落在哪个区间，再检查自映射和统一的导数上界。", 4]];
+const highBox=document.createElement('details');
+highBox.id='highBox';
+$('nav').after(highBox);
+function renderHigh(){
+ const rows=picks.concat(bank.filter(x=>state.mineHigh?.[x.id]&&!picks.some(p=>p[0]===x.id)).map(x=>[x.id,'自选',x.t,'自行复练',x.c]));
+ highBox.innerHTML='<summary>高价值题清单 · '+rows.length+' 题　<span>展开选题</span></summary><div class="highList"><p>按复习需要精选，A 优先做，B 练变式。点题号进入综合刷题。</p></div>';
+ const panel=highBox.lastChild;
+ let last='';
+ for(const [id,t,name,why,c] of rows){
+  let title=t==='自选'?'我的补充':'第 '+c+' 章 · '+titles[c];
+  if(last!==title){let h=document.createElement('strong');h.textContent=title;panel.append(h);last=title}
+  let b=document.createElement('button');b.type='button';
+  b.innerHTML='<b>'+esc(t+'　'+id)+'</b><span>'+esc(name)+'<small>'+esc(why)+'</small></span>';
+  b.onclick=()=>{highBox.open=false;jump(id,true);$('tag').scrollIntoView({block:'center'})};
+  panel.append(b)
+ }
+}
+function markHigh(){
+ const p=picks.find(a=>a[0]===q.id);
+ const btn=document.createElement('button');btn.id='highMark';btn.className='subtle';
+ btn.textContent=p?'高价值 · '+p[1]:state.mineHigh?.[q.id]?'移出自选清单':'加入高价值清单';
+ btn.onclick=()=>{
+ if(p){highBox.open=true;highBox.scrollIntoView();return}
+ state.mineHigh??={};state.mineHigh[q.id]=!state.mineHigh[q.id];save();btn.remove();markHigh();renderHigh()
+ };
+ $('fav').after(btn);
+}
+renderHigh();
+if(location.hash==='#high')highBox.open=true;
 
 
 start(tab);

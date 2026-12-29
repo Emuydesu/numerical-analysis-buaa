@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数值分析 I · 北航练习</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="katex/katex.min.css">
+<style>
+a{color:var(--teal);text-underline-offset:4px}nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px auto}nav button{background:none;border-color:transparent}nav button.on{font-weight:bold}textarea{display:block;width:100%;resize:vertical;min-height:116px;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;color:inherit;background:#fcfdfd}#stem{font-size:19px;font-weight:500;line-height:2}#explain{padding:16px;background:#f4faf7;border-radius:12px;line-height:2}#explain h2{margin-top:0}#explain .row{margin-top:13px}.katex{font-size:1.1em;white-space:nowrap;display:inline-block;max-width:100%;overflow:visible;vertical-align:middle;padding:3px 1px}#meta{margin:14px 0 0;line-height:2.1}#grid button{position:relative}#grid b{position:absolute;right:1px;top:0;color:#986900;font-size:10px}.links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:16px 0 0}.links a{overflow-wrap:anywhere}#score{font-size:14px;color:var(--teal)}.toolbar{margin:12px 0 18px}.toolbar select{max-width:230px}.list{margin-bottom:16px}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 6px;text-align:left}th{color:var(--teal)}summary{cursor:pointer;margin-top:14px}footer{padding:22px 0}.archive{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}.archive button{min-width:0;padding:4px}.archive img{width:100%;height:126px;object-fit:contain}.sheet{width:100%;margin-top:14px}dialog{max-width:min(94vw,660px);padding:24px}dialog::backdrop{background:#152b3470}#answer{width:100%}.task{padding:12px 0;border-bottom:1px solid var(--line)}.task p{margin-top:6px}.task input{min-width:0;min-height:0;margin-right:10px}#app{padding-bottom:40px}.paper{font-size:14px;color:var(--muted);margin-bottom:10px}#grid{max-height:330px}#scanPage{scroll-margin:10px}#related button{padding:4px 8px;min-height:30px;font-size:13px}.hint{line-height:1.8}#opts button{font-size:16px}#logo{width:30px}.top{height:auto;min-height:68px}
+@media(max-width:650px){nav{gap:0}nav button{font-size:13px;padding:6px}#stem{font-size:17px}#logo{width:22px}.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar select{max-width:100%}#search{grid-column:1}table{font-size:13px}td,th{padding:7px 3px}#grid button{font-size:12px}.brand{display:none}}
+
+#grid button small{display:block;font-size:10px;opacity:.83;line-height:1.45}
+#grid button{min-height:47px;font-size:12px;letter-spacing:-.25px}
+#grid{max-height:370px}
+.relevance{font-size:14px;line-height:1.85;margin-top:6px}
+.relevance summary{display:list-item;width:fit-content;margin:0;color:#075d50;background:#e4f4ed;border-radius:8px;padding:4px 11px;font-weight:600}
+.relevance section{padding:12px 15px;background:#f5f9f8;margin-top:8px;border-left:3px solid #39816d}
+.itemPic{display:block;max-width:100%;margin:8px auto;border:1px solid var(--line);cursor:zoom-in}
+.picnote,#stem summary{font-size:13px;font-weight:400}
+.jumpers{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.jumpers button{font-size:13px;min-height:34px;color:#10685a}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar select{min-width:0;max-width:180px}.toolbar input{flex:1;min-width:160px}
+.list p{line-height:1.85}
+@media(max-width:650px){.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar select{width:100%}.toolbar input{grid-column:1/-1}#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+#nav{display:flex;gap:4px;align-items:center;border-bottom:1px solid #ccdcd9;margin:18px auto}
+#nav button{font-size:16px;font-weight:600;color:#60747b;min-height:45px;border:0;background:none;border-radius:0;padding:8px 16px;border-bottom:3px solid transparent}
+#nav button[aria-pressed=true]{color:#00695b;border-color:#007569}
+#resources{margin-left:auto;background:transparent;border:0;font-size:14px;color:#10685a}
+.cap{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.cap select{font-weight:600;font-size:17px;max-width:100%}.cap span{font-size:14px;color:var(--muted)}.cap button{margin-left:auto}
+#view [hidden]{display:none!important}
+@media(max-width:570px){#nav button{font-size:14px;padding:6px}#resources{padding:4px;font-size:13px;max-width:111px}.cap select{width:100%}.cap span{font-size:12px}.cap button{font-size:13px;padding:6px}}
+#stem,#explain,.work,.reason,.calc,#opts button>span{min-width:0;max-width:100%}
+#stem,#explain{font-weight:400;line-height:1.95}
+.eq{display:inline-block;vertical-align:middle;max-width:100%;line-height:1.45;white-space:normal;padding:2px 0}
+.eq.wide,.eq.own,.calc .eq{display:block;text-align:center;margin:.55em auto;max-width:100%}
+.eq .katex{display:inline;font-size:1.085em;white-space:normal;overflow:visible;padding:0;vertical-align:baseline}
+.eq .katex-html{white-space:normal}.eq .katex .base{white-space:nowrap}
+.eq .katex .mtable{white-space:nowrap}
+#explain{font-size:17px;background:#f7faf9;border:1px solid #d8e6e1;padding:18px}
+#explain h2{color:#126659;font-size:16px;padding-bottom:10px;margin:0 0 10px;border-bottom:1px solid #d5e5df}
+.work>b{float:left;color:#10685a;font-weight:bold;margin-right:.8em}
+.reason{margin:6px 0}.calc{clear:both;margin:.65em 0;padding:.05em 0}.result{color:#0e5149;margin:12px 0 3px}
+#history button{display:block;text-align:left;width:100%;margin:8px 0}
+#record{white-space:nowrap}
+@media(max-width:600px){#explain{font-size:16px;padding:12px}.eq .katex{font-size:1.02em}}
+
+.notice{background:#fff6df;color:#764810;border:1px solid #f1dfb7;border-radius:9px;padding:8px 14px;font-size:14px}</style>
+<header><div class="wrap top"><svg id="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#10685a"/><path d="M5 24Q15 25 26 6" stroke="white" stroke-width="2" fill="none"/><circle cx="17" cy="18" r="3.7" fill="#bdfa93"/></svg><h1>数值分析 I</h1><span class="brand">北航 · 在线练习</span><button class="push subtle" id="record">练习记录</button></div></header>
+<main id="app" class="wrap"><p class="notice">非官方复习题库 · 答案仅供参考，可能有误</p><nav id="nav"></nav><section id="view"></section><footer>记录保存在本浏览器 · 定期导出备份 · 题目经整理与改编 · 非官方解答，仅供复习参考</footer></main>
+<dialog id="panel"><div class="row"><h2>练习记录</h2><button class="push" id="close">关闭</button></div><div id="history"></div><div class="row"><button id="backup">导出记录</button><button id="restore">导入记录</button><input hidden type="file" id="file" accept=".json"></div><p class="hint">导入将覆盖该浏览器的本题库记录。不同浏览器的进度相互独立。</p></dialog>
+<script src="katex/katex.min.js"></script><script src="bank.js"></script><script src="app.js"></script></html>
